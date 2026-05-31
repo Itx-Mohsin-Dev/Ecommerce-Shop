@@ -1,0 +1,402 @@
+﻿﻿@model IEnumerable<EcommerceAgain.Order>
+@{
+    ViewBag.Title = "Order Management";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isAdmin = User.IsInRole("Owner") || User.IsInRole("Admin");
+    bool isManager = User.IsInRole("Manager") || isAdmin;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-receipt me-2"></i>Order Management</h2>
+    @if (isManager)
+    {
+        <a class="btn btn-success" href="@Url.Action("Create", "Orders")">
+            <i class="bi bi-plus-lg me-2"></i>Create New Order
+        </a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card bg-dark text-light border-secondary">
+    <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>All Orders</h5>
+            <small class="text-muted">Total: @Model.Count() orders</small>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-info btn-sm" id="refreshBtn">
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-filter me-1"></i>Filter
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark">
+                    <li><a class="dropdown-item" href="#" data-status="all">All Orders</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#" data-status="Pending">Pending</a></li>
+                    <li><a class="dropdown-item" href="#" data-status="Processing">Processing</a></li>
+                    <li><a class="dropdown-item" href="#" data-status="Shipped">Shipped</a></li>
+                    <li><a class="dropdown-item" href="#" data-status="Delivered">Delivered</a></li>
+                    <li><a class="dropdown-item" href="#" data-status="Cancelled">Cancelled</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover mb-0" id="ordersTable">
+                <thead class="table-secondary">
+                    <tr>
+                        <th style="width: 100px;" class="text-center">Order ID</th>
+                        <th style="width: 120px;" class="text-center">Order Date</th>
+                        <th class="text-center">Customer</th>
+                        <th class="text-end">Total Amount</th>
+                        <th class="text-center">Status</th>
+                        <th style="width: 200px;" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <i class="bi bi-inbox display-4 d-block text-muted mb-3"></i>
+                                <h5 class="text-muted">No orders found</h5>
+                                <p class="text-muted mb-0">There are no orders in the system yet.</p>
+                                @if (isManager)
+                                {
+                                    <a href="@Url.Action("Create", "Orders")" class="btn btn-primary mt-3">
+                                        <i class="bi bi-plus-lg me-2"></i>Create First Order
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr data-status="@item.Status.ToLower()">
+                                <td class="text-center">
+                                    <div class="fw-bold text-info">#@item.OrderId</div>
+                                    <small class="text-muted">Order</small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="fw-semibold">@item.OrderDate.ToString("MMM dd, yyyy")</div>
+                                    <small class="text-muted">@item.OrderDate.ToString("hh:mm tt")</small>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="customer-avatar bg-primary rounded-circle d-flex align-items-center justify-content-center me-3"
+                                             style="width: 40px; height: 40px;">
+                                            <i class="bi bi-person-fill text-white"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-semibold">@item.AspNetUser.UserName</div>
+                                            <small class="text-muted">Customer</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="fw-bold text-success fs-5">Rs @item.TotalAmount.ToString("N2")</div>
+                                    <small class="text-muted">Total</small>
+                                </td>
+                                <td class="text-center">
+                                    @{
+                                        var statusClass = "secondary";
+                                        var statusIcon = "bi-circle";
+
+                                        switch (item.Status)
+                                        {
+                                            case "Pending":
+                                                statusClass = "warning";
+                                                statusIcon = "bi-clock";
+                                                break;
+                                            case "Processing":
+                                                statusClass = "info";
+                                                statusIcon = "bi-gear";
+                                                break;
+                                            case "Shipped":
+                                                statusClass = "primary";
+                                                statusIcon = "bi-truck";
+                                                break;
+                                            case "Delivered":
+                                                statusClass = "success";
+                                                statusIcon = "bi-check-circle";
+                                                break;
+                                            case "Cancelled":
+                                                statusClass = "danger";
+                                                statusIcon = "bi-x-circle";
+                                                break;
+                                        }
+                                    }
+                                    <span class="badge bg-@statusClass d-flex align-items-center justify-content-center gap-1 py-2">
+                                        <i class="bi @statusIcon"></i>
+                                        @item.Status
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a class="btn btn-outline-info" href="@Url.Action("Details", new { id = item.OrderId })"
+                                           title="View Details" data-bs-toggle="tooltip">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (isManager)
+                                        {
+                                            <a class="btn btn-outline-warning" href="@Url.Action("Edit", new { id = item.OrderId })"
+                                               title="Edit Order" data-bs-toggle="tooltip">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+                                        @if (isAdmin)
+                                        {
+                                            <a class="btn btn-outline-danger" href="@Url.Action("Delete", new { id = item.OrderId })"
+                                               title="Delete Order" data-bs-toggle="tooltip">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="card-footer bg-dark border-secondary">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        Showing <strong>@Model.Count()</strong> orders
+                    </small>
+                </div>
+                <div class="col-md-6 text-end">
+                    <small class="text-muted">
+                        Last updated: @DateTime.Now.ToString("MMM dd, yyyy hh:mm tt")
+                    </small>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Order Statistics Cards -->
+@if (Model.Any())
+{
+    <div class="row mt-4">
+        <div class="col-md-2 col-6">
+            <div class="card bg-dark text-light border-primary">
+                <div class="card-body text-center">
+                    <i class="bi bi-receipt display-6 text-primary mb-2"></i>
+                    <h4 class="text-primary">@Model.Count()</h4>
+                    <small class="text-muted">Total Orders</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card bg-dark text-light border-warning">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock display-6 text-warning mb-2"></i>
+                    <h4 class="text-warning">@Model.Count(o => o.Status == "Pending")</h4>
+                    <small class="text-muted">Pending</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card bg-dark text-light border-info">
+                <div class="card-body text-center">
+                    <i class="bi bi-gear display-6 text-info mb-2"></i>
+                    <h4 class="text-info">@Model.Count(o => o.Status == "Processing")</h4>
+                    <small class="text-muted">Processing</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card bg-dark text-light border-success">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle display-6 text-success mb-2"></i>
+                    <h4 class="text-success">@Model.Count(o => o.Status == "Delivered")</h4>
+                    <small class="text-muted">Delivered</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-6">
+            <div class="card bg-dark text-light border-secondary">
+                <div class="card-body text-center">
+                    <i class="bi bi-currency-rupee display-6 text-success mb-2"></i>
+                    <h5 class="text-success">Rs @Model.Sum(o => o.TotalAmount).ToString("N2")</h5>
+                    <small class="text-muted">Total Revenue</small>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Initialize tooltips
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+
+            // Filter functionality
+            $('.dropdown-item[data-status]').click(function (e) {
+                e.preventDefault();
+                const status = $(this).data('status');
+                const dropdownToggle = $(this).closest('.dropdown').find('.dropdown-toggle');
+
+                if (status === 'all') {
+                    $('tbody tr').show();
+                    dropdownToggle.html('<i class="bi bi-filter me-1"></i>All Orders');
+                } else {
+                    $('tbody tr').hide();
+                    $(`tbody tr[data-status="${status.toLowerCase()}"]`).show();
+                    dropdownToggle.html(`<i class="bi bi-filter me-1"></i>${status}`);
+                }
+            });
+
+            // Refresh button
+            $('#refreshBtn').click(function () {
+                const $btn = $(this);
+                $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            });
+
+            // Add hover effects to table rows
+            $('tbody tr').hover(
+                function () {
+                    $(this).addClass('table-active');
+                },
+                function () {
+                    $(this).removeClass('table-active');
+                }
+            );
+
+            // Auto-hide alerts after 5 seconds
+            setTimeout(() => {
+                $('.alert').alert('close');
+            }, 5000);
+        });
+    </script>
+
+    <style>
+        .table th {
+            background: rgba(59, 130, 246, 0.1);
+            color: #f8fafc;
+            font-weight: 600;
+            border: none;
+            padding: 1rem;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .table td {
+            border-color: rgba(59, 130, 246, 0.1);
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .table-hover tbody tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .customer-avatar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            min-width: 100px;
+        }
+
+        .card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+            .card:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 12px 40px rgba(59, 130, 246, 0.15);
+            }
+
+        .btn-group .btn {
+            border-radius: 8px;
+            margin: 0 2px;
+        }
+
+        .dropdown-menu {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+        }
+
+        .dropdown-item {
+            color: #cbd5e1;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            margin: 2px;
+        }
+
+            .dropdown-item:hover {
+                background: rgba(59, 130, 246, 0.1);
+                color: #f8fafc;
+            }
+
+        /* Status-specific styling */
+        tr[data-status="pending"] {
+            border-left: 4px solid #f59e0b;
+        }
+
+        tr[data-status="processing"] {
+            border-left: 4px solid #3b82f6;
+        }
+
+        tr[data-status="shipped"] {
+            border-left: 4px solid #8b5cf6;
+        }
+
+        tr[data-status="delivered"] {
+            border-left: 4px solid #10b981;
+        }
+
+        tr[data-status="cancelled"] {
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+}

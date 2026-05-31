@@ -1,0 +1,105 @@
+﻿﻿@model IEnumerable<dynamic>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Admin - Products";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 py-3 border-bottom">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-box-seam me-2 text-primary"></i>Product Management
+            </h4>
+            <small class="text-muted">Manage your product inventory efficiently</small>
+        </div>
+        <a class="btn btn-dark btn-sm fw-semibold px-3" href="@Url.Action("Create","Products")">
+            <i class="bi bi-plus-lg me-2"></i>New Product
+        </a>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row g-4">
+        @foreach (var p in Model)
+        {
+            var img = "/content/images/no-image.png";
+            if (p?.ProductImages != null)
+            {
+                var images = p?.ProductImages as IEnumerable<dynamic>;
+                var primary = images?.FirstOrDefault(pi => pi.IsPrimary == true);
+                if (primary != null)
+                {
+                    img = primary.ImageUrl;
+                }
+                else
+                {
+                    var first = p.ProductImages.FirstOrDefault();
+                    if (first != null)
+                    {
+                        img = first.ImageUrl;
+                    }
+                }
+            }
+
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 product-card-hover">
+                    <div class="position-relative">
+                        <img src="@img" class="card-img-top product-image" style="height: 200px; object-fit: cover;" alt="@p.Name">
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-dark bg-opacity-75">Rs @String.Format("{0:N2}", p.Price)</span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title fw-semibold text-dark mb-2">@p.Name</h6>
+                        <p class="small text-muted mb-3">@p.Category?.Name ?? p.CategoryName</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="btn-group btn-group-sm">
+                                <a class="btn btn-outline-dark border" href="@Url.Action("Edit","Products", new { id = p.ProductId })">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a class="btn btn-outline-dark border" href="@Url.Action("Details","Products", new { id = p.ProductId })">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                            <small class="text-success fw-semibold">In Stock</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Empty State -->
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-box-seam display-1 text-muted"></i>
+            </div>
+            <h5 class="text-dark mb-3">No Products Found</h5>
+            <p class="text-muted mb-4">Get started by adding your first product to the inventory.</p>
+            <a class="btn btn-dark btn-sm fw-semibold px-4" href="@Url.Action("Create","Products")">
+                <i class="bi bi-plus-lg me-2"></i>Add First Product
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .product-card-hover {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+        .product-card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+        }
+
+    .product-image {
+        transition: transform 0.3s ease;
+    }
+
+    .product-card-hover:hover .product-image {
+        transform: scale(1.05);
+    }
+</style>

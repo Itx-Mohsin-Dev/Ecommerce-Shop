@@ -1,0 +1,198 @@
+﻿﻿@using System.Linq
+@model IEnumerable<EcommerceAgain.Product>
+@{
+    ViewBag.Title = "Products - Manage";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    bool isAdmin = User.IsInRole("Owner") || User.IsInRole("Admin");
+    bool isManager = User.IsInRole("Manager") || isAdmin;
+
+    // Count products for display
+    int activeCount = Model.Count(p => p.IsActive);
+    int inactiveCount = Model.Count(p => !p.IsActive);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-box-seam me-2"></i>Product Management</h2>
+    @if (isManager)
+    {
+        <a class="btn btn-success" href="@Url.Action("Create", "Products")">
+            <i class="bi bi-plus-lg me-2"></i>Add Product
+        </a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card bg-dark text-light border-secondary">
+    <div class="card-header bg-dark border-secondary d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0">All Products</h5>
+            <small class="text-muted">
+                <span class="text-success">@activeCount Active</span> |
+                <span class="text-warning">@inactiveCount Inactive</span>
+            </small>
+        </div>
+        <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="showInactiveToggle">
+            <label class="form-check-label text-light" for="showInactiveToggle">Show Inactive</label>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-dark table-hover table-striped mb-0">
+                <thead class="table-secondary">
+                    <tr>
+                        <th style="width:80px" class="text-center">Image</th>
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th class="text-end">Price</th>
+                        <th class="text-center">Stock</th>
+                        <th class="text-center">Status</th>
+                        <th style="width:260px" class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <i class="bi bi-inbox display-4 d-block text-muted mb-2"></i>
+                                <h5 class="text-muted">No products found</h5>
+                                @if (isManager)
+                                {
+                                    <a href="@Url.Action("Create", "Products")" class="btn btn-primary mt-2">
+                                        <i class="bi bi-plus-lg me-2"></i>Add First Product
+                                    </a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var p in Model)
+                        {
+                            string imgUrl = "~/Content/Images/no-image.png";
+                            if (p.ProductImages != null && p.ProductImages.Any())
+                            {
+                                var images = (IEnumerable<EcommerceAgain.ProductImage>)p.ProductImages;
+                                var primary = images.FirstOrDefault(pi => pi.IsPrimary);
+                                var first = images.FirstOrDefault();
+                                imgUrl = primary?.ImageUrl ?? first?.ImageUrl ?? imgUrl;
+                            }
+
+                            <tr data-status="@(p.IsActive ? "active" : "inactive")" class="@(!p.IsActive ? "table-danger" : "")">
+                                <td class="text-center">
+                                    <img src="@Url.Content(imgUrl)" class="rounded-2"
+                                         style="width:60px; height:60px; object-fit:cover; border:1px solid #444;"
+                                         alt="@p.Name"
+                                         onerror="this.src='@Url.Content("~/Content/Images/no-image.png")'" />
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@p.Name</div>
+                                    <small class="text-muted">ID: @p.ProductId</small>
+                                    <div class="small text-muted">
+                                        Created: @p.CreatedDate.ToString("MMM dd, yyyy")
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">@(p.Category?.CategoryName ?? "Uncategorized")</span>
+                                </td>
+                                <td class="text-end">
+                                    <span class="fw-bold text-success">Rs @p.Price.ToString("N2")</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (p.StockQuantity > 10)
+                                    {
+                                        <span class="badge bg-success">@p.StockQuantity</span>
+                                    }
+                                    else if (p.StockQuantity > 0)
+                                    {
+                                        <span class="badge bg-warning">@p.StockQuantity</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (p.IsActive)
+                                    {
+                                        <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Inactive</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <a class="btn btn-outline-info" href="@Url.Action("Details", new { id = p.ProductId })"
+                                           title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (isManager)
+                                        {
+                                            <a class="btn btn-outline-warning" href="@Url.Action("Edit", new { id = p.ProductId })"
+                                               title="Edit Product">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        }
+                                        @if (isAdmin)
+                                        {
+                                            if (p.IsActive)
+                                            {
+                                                <a class="btn btn-outline-danger" href="@Url.Action("Delete", new { id = p.ProductId })"
+                                                   title="Deactivate Product">
+                                                    <i class="bi bi-trash"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                using (Html.BeginForm("Restore", "Products", FormMethod.Post, new { @class = "d-inline" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@p.ProductId" />
+                                                    <button type="submit" class="btn btn-outline-success" title="Restore Product">
+                                                        <i class="bi bi-arrow-clockwise"></i>
+                                                    </button>
+                                                }
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            // Initially hide inactive products
+            $('tr[data-status="inactive"]').hide();
+
+            $('#showInactiveToggle').change(function () {
+                if (this.checked) {
+                    $('tr[data-status="inactive"]').show();
+                } else {
+                    $('tr[data-status="inactive"]').hide();
+                }
+            });
+
+            // Image error fallback
+            $('img').on('error', function () {
+                $(this).attr('src', '@Url.Content("~/Content/Images/no-image.png")');
+            });
+        });
+    </script>
+}

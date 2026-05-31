@@ -1,0 +1,122 @@
+﻿﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Contact";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8 text-center">
+            <h4 class="fw-bold text-dark mb-3">
+                <i class="bi bi-envelope me-2 text-primary"></i>Contact Us
+            </h4>
+            <p class="text-muted">We'd love to hear from you — sales, partnerships, or support.</p>
+        </div>
+    </div>
+
+    <div class="row g-5 justify-content-center">
+        <!-- Contact Form -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark text-white py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="bi bi-chat-dots me-2"></i>Send us a Message
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Send", "Home", FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-dark">Full Name</label>
+                                <input name="Name" class="form-control" placeholder="Enter your full name" required />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-dark">Email Address</label>
+                                <input name="Email" type="email" class="form-control" placeholder="Enter your email" required />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-dark">Subject</label>
+                                <input name="Subject" class="form-control" placeholder="Enter message subject" />
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-dark">Message</label>
+                                <textarea name="Message" class="form-control" rows="6" placeholder="Tell us how we can help you..." required></textarea>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="d-grid pt-2">
+                                    <button type="submit" class="btn btn-dark btn-lg fw-semibold py-3">
+                                        <i class="bi bi-send me-2"></i>Send Message
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information & Map -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-dark text-white py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="bi bi-geo-alt me-2"></i>Our Location
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <!-- Google Maps -->
+                    <div style="height: 300px; background: #f8f9fa;">
+                        <iframe width="100%" height="100%" frameborder="0" style="border:0"
+                                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3153.019987347905!2d144.96316091531628!3d-37.81410797975125!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad65d43f1f38d9b%3A0xc3d4a1b5b9f9b0f4!2sFederation%20Square%2C%20Melbourne%20VIC%203008%2C%20Australia!5e0!3m2!1sen!2sus!4v1690000000000"
+                                allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+
+                    <div class="p-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-dark bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="bi bi-geo text-dark"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block">Address</small>
+                                        <div class="fw-semibold text-dark">123 Enterprise Ave, Business City</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-dark bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="bi bi-telephone text-dark"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block">Phone</small>
+                                        <div class="fw-semibold text-dark">+1 (555) 123-4567</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-dark bg-opacity-10 rounded-circle p-2 me-3">
+                                        <i class="bi bi-envelope text-dark"></i>
+                                    </div>
+                                    <div>
+                                        <small class="text-muted d-block">Email</small>
+                                        <div class="fw-semibold text-dark">info@glowberrygoods.com</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

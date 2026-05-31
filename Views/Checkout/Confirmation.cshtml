@@ -1,0 +1,204 @@
+﻿﻿@model EcommerceAgain.Order
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Order Confirmation";
+    var orderItems = ViewBag.OrderItems as List<EcommerceAgain.OrderItem> ?? new List<EcommerceAgain.OrderItem>();
+    var payment = ViewBag.Payment as EcommerceAgain.Payment;
+}
+
+<div class="container-fluid py-4">
+    <!-- Success Header -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8 text-center">
+            <div class="success-animation mb-4">
+                <div class="success-icon bg-success rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="bi bi-check-lg text-white fs-2"></i>
+                </div>
+            </div>
+            <h4 class="fw-bold text-dark mb-2">Order Confirmed!</h4>
+            <p class="text-muted mb-3">Thank you for your purchase. Your order has been successfully placed.</p>
+            <div class="badge bg-dark bg-opacity-10 text-dark px-3 py-2">
+                <i class="bi bi-receipt me-2"></i>Order #@Model.OrderId
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 justify-content-center">
+        <!-- Order Details -->
+        <div class="col-lg-10">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-dark text-white py-3">
+                    <h6 class="mb-0 fw-semibold">
+                        <i class="bi bi-clipboard-check me-2"></i>Order Details
+                    </h6>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <!-- Customer Information -->
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <h6 class="fw-semibold text-dark mb-3">
+                                    <i class="bi bi-person me-2 text-primary"></i>Customer Information
+                                </h6>
+                                <div class="info-item">
+                                    <small class="text-muted">Full Name</small>
+                                    <div class="fw-semibold text-dark">@Model.CustomerName</div>
+                                </div>
+                                <div class="info-item">
+                                    <small class="text-muted">Phone Number</small>
+                                    <div class="fw-semibold text-dark">@Model.PhoneNumber</div>
+                                </div>
+                                <div class="info-item">
+                                    <small class="text-muted">Shipping Address</small>
+                                    <div class="fw-semibold text-dark">@Model.ShippingAddress</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order & Payment Information -->
+                        <div class="col-md-6">
+                            <div class="info-card">
+                                <h6 class="fw-semibold text-dark mb-3">
+                                    <i class="bi bi-credit-card me-2 text-primary"></i>Order & Payment
+                                </h6>
+                                <div class="info-item">
+                                    <small class="text-muted">Order Date</small>
+                                    <div class="fw-semibold text-dark">@Model.OrderDate.ToString("MMM dd, yyyy • hh:mm tt")</div>
+                                </div>
+                                <div class="info-item">
+                                    <small class="text-muted">Delivery Option</small>
+                                    <div class="fw-semibold text-dark">@Model.DeliveryOption</div>
+                                </div>
+                                <div class="info-item">
+                                    <small class="text-muted">Payment Method</small>
+                                    <div class="fw-semibold text-dark">@(payment?.PaymentMethod ?? "Cash on Delivery")</div>
+                                </div>
+                                <div class="info-item">
+                                    <small class="text-muted">Status</small>
+                                    <span class="badge bg-success">@Model.Status</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ordered Items -->
+                        <div class="col-12">
+                            <div class="ordered-items mt-4">
+                                <h6 class="fw-semibold text-dark mb-3">
+                                    <i class="bi bi-bag me-2 text-primary"></i>Ordered Items (@orderItems.Count)
+                                </h6>
+                                <div class="table-responsive">
+                                    <table class="table table-borderless">
+                                        <thead class="bg-light">
+                                            <tr>
+                                                <th class="small text-muted fw-semibold">Product</th>
+                                                <th class="small text-muted fw-semibold text-center">Price</th>
+                                                <th class="small text-muted fw-semibold text-center">Quantity</th>
+                                                <th class="small text-muted fw-semibold text-end">Total</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in orderItems)
+                                            {
+                                                var product = item.Product ?? new EcommerceAgain.EcommerceDBEntities().Products.Find(item.ProductId);
+                                                <tr class="border-bottom">
+                                                    <td>
+                                                        <div class="fw-semibold text-dark">@(product?.Name ?? "Product")</div>
+                                                        <small class="text-muted">SKU: @item.ProductId</small>
+                                                    </td>
+                                                    <td class="text-center text-dark">Rs @String.Format("{0:N2}", product?.Price ?? item.Price)</td>
+                                                    <td class="text-center text-dark">@item.Quantity</td>
+                                                    <td class="text-end fw-bold text-dark">Rs @String.Format("{0:N2}", (product?.Price ?? item.Price) * item.Quantity)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Order Total -->
+                        <div class="col-12">
+                            <div class="total-section text-end border-top pt-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted">Subtotal</span>
+                                    <span class="fw-semibold text-dark">Rs @String.Format("{0:N2}", Model.TotalAmount)</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="text-muted">Shipping</span>
+                                    <span class="fw-semibold text-success">Free</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold text-dark fs-5">Grand Total</span>
+                                    <span class="fw-bold text-dark fs-5">Rs @String.Format("{0:N2}", Model.TotalAmount)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row justify-content-center mt-4">
+        <div class="col-lg-10">
+            <div class="d-flex justify-content-center gap-3">
+                <a href="@Url.Action("Shop", "Products")" class="btn btn-dark fw-semibold px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+                </a>
+                <a href="@Url.Action("Index", "Home")" class="btn btn-outline-dark fw-semibold px-4">
+                    <i class="bi bi-house me-2"></i>Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-icon {
+        animation: successScale 0.5s ease-in-out;
+    }
+
+    @@keyframes successScale {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+
+        70% {
+            transform: scale(1.2);
+            opacity: 1;
+        }
+
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .info-card {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+        height: 100%;
+    }
+
+    .info-item {
+        margin-bottom: 1rem;
+    }
+
+        .info-item:last-child {
+            margin-bottom: 0;
+        }
+
+    .table tbody tr:last-child {
+        border-bottom: none !important;
+    }
+
+    .total-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1.5rem;
+    }
+</style>

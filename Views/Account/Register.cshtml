@@ -1,0 +1,105 @@
+﻿﻿@model EcommerceAgain.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Register";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid py-4" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); min-height: 100vh;">
+    <div class="row justify-content-center align-items-center" style="min-height: 80vh;">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow border-0 rounded-lg">
+                <div class="card-header bg-dark text-white text-center py-4 border-0 rounded-top">
+                    <h4 class="fw-bold mb-0">CREATE ACCOUNT</h4>
+                    <small class="opacity-75">Join Glowberry Goods Community</small>
+                </div>
+                <div class="card-body p-4">
+                    @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "form-horizontal", role = "form" }))
+                    {
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-dark">EMAIL ADDRESS</label>
+                            @Html.TextBoxFor(m => m.Email, new
+                            {
+                                @class = "form-control",
+                                placeholder = "enter your email address",
+                                required = "required"
+                            })
+                            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-dark">PASSWORD</label>
+                            @Html.PasswordFor(m => m.Password, new
+                            {
+                                @class = "form-control",
+                                placeholder = "create strong password",
+                                required = "required"
+                            })
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold text-dark">CONFIRM PASSWORD</label>
+                            @Html.PasswordFor(m => m.ConfirmPassword, new
+                            {
+                                @class = "form-control",
+                                placeholder = "confirm your password",
+                                required = "required"
+                            })
+                            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label small fw-semibold text-dark">ACCOUNT TYPE</label>
+                            <select id="SelectedRole" name="SelectedRole" class="form-select" required>
+                                <option value="">-- Select Role --</option>
+                                <option value="Customer">Customer</option>
+                                <option value="Manager">Manager</option>
+                            </select>
+                            <div class="form-text small">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Manager accounts require admin approval
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mb-3">
+                            <button type="submit" class="btn btn-success btn-sm fw-semibold py-2">
+                                CREATE ACCOUNT
+                            </button>
+                        </div>
+                    }
+
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Already registered?
+                            @Html.ActionLink("Sign in here", "Login", null, new { @class = "text-decoration-none fw-semibold" })
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-light py-3 border-0 rounded-bottom">
+                    <div class="row text-center">
+                        <div class="col-4 border-end">
+                            <small class="text-muted">
+                                <i class="bi bi-shield-check d-block mb-1 fs-5"></i>
+                                Secure
+                            </small>
+                        </div>
+                        <div class="col-4 border-end">
+                            <small class="text-muted">
+                                <i class="bi bi-lightning d-block mb-1 fs-5"></i>
+                                Fast
+                            </small>
+                        </div>
+                        <div class="col-4">
+                            <small class="text-muted">
+                                <i class="bi bi-graph-up d-block mb-1 fs-5"></i>
+                                Reliable
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

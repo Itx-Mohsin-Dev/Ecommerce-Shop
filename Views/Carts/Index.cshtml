@@ -1,0 +1,218 @@
+﻿﻿@model IEnumerable<EcommerceAgain.CartItem>
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Your Cart";
+
+    decimal subtotal = 0m;
+    foreach (var it in Model)
+    {
+        var p = it.Product ?? new EcommerceAgain.EcommerceDBEntities().Products.Find(it.ProductId);
+        subtotal += (p != null ? p.Price : 0m) * it.Quantity;
+    }
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-cart3 me-2 text-primary"></i>Shopping Cart
+            </h4>
+            <small class="text-muted">Review your items before checkout</small>
+        </div>
+        <div class="badge bg-dark bg-opacity-10 text-dark px-3 py-2">
+            <i class="bi bi-box me-1"></i>@Model.Count() Items
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-cart-x display-1 text-muted"></i>
+                </div>
+                <h5 class="text-dark mb-3">Your cart is empty</h5>
+                <p class="text-muted mb-4">Start shopping to add items to your cart</p>
+                <a href="@Url.Action("Shop", "Products")" class="btn btn-dark btn-sm fw-semibold px-4">
+                    <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="border-0 fw-semibold text-dark small text-uppercase ps-4">Product</th>
+                                        <th class="border-0 fw-semibold text-dark small text-uppercase text-center">Price</th>
+                                        <th class="border-0 fw-semibold text-dark small text-uppercase text-center">Quantity</th>
+                                        <th class="border-0 fw-semibold text-dark small text-uppercase text-center">Total</th>
+                                        <th class="border-0 fw-semibold text-dark small text-uppercase text-center pe-4">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cart-body">
+                                    @foreach (var it in Model)
+                                    {
+                                        var p = it.Product ?? new EcommerceAgain.EcommerceDBEntities().Products.Find(it.ProductId);
+                                        string categoryName = p?.Category?.CategoryName ?? "Uncategorized";
+                                        decimal price = p != null ? p.Price : 0m;
+
+                                        <tr class="border-bottom" data-id="@it.CartItemId" data-price="@price">
+                                            <td class="ps-4 py-3">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="bg-dark bg-opacity-10 rounded p-2 me-3">
+                                                        <i class="bi bi-box text-dark"></i>
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-semibold text-dark">@((string)(p?.Name ?? "Product"))</div>
+                                                        <small class="text-muted">@categoryName</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center py-3">
+                                                <span class="fw-semibold text-dark">Rs @price.ToString("N2")</span>
+                                            </td>
+                                            <td class="text-center py-3" style="width: 120px;">
+                                                <input type="number" class="form-control form-control-sm quantity-input text-center border-dark"
+                                                       value="@it.Quantity" min="1" max="99" />
+                                            </td>
+                                            <td class="text-center py-3">
+                                                <span class="fw-bold text-dark item-total">Rs @((price * it.Quantity).ToString("N2"))</span>
+                                            </td>
+                                            <td class="text-center pe-4 py-3">
+                                                <button type="button" class="btn btn-danger btn-sm remove-btn">
+                                                    <i class="bi bi-trash"></i> Remove
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4 mt-4 mt-lg-0">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-dark text-white py-3">
+                        <h6 class="mb-0 fw-semibold">
+                            <i class="bi bi-receipt me-2"></i>Order Summary
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">Subtotal</span>
+                            <span class="fw-bold text-dark" id="subtotal">Rs @subtotal.ToString("N2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-muted">Shipping</span>
+                            <span class="fw-semibold text-success">Free</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fw-semibold text-dark">Total</span>
+                            <span class="fw-bold text-dark fs-5" id="subtotal">Rs @subtotal.ToString("N2")</span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <a href="@Url.Action("Index","Checkout")" class="btn btn-dark btn-sm fw-semibold py-2">
+                                <i class="bi bi-credit-card me-2"></i>Proceed to Checkout
+                            </a>
+                            <a href="@Url.Action("Shop","Products")" class="btn btn-outline-dark btn-sm fw-semibold py-2">
+                                <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Your existing JavaScript remains exactly the same
+        document.addEventListener('DOMContentLoaded', function () {
+            var tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            var token = tokenInput ? tokenInput.value : '';
+
+            function buildBody(params) {
+                var body = [];
+                for (var k in params) {
+                    body.push(encodeURIComponent(k) + '=' + encodeURIComponent(params[k]));
+                }
+                if (token) body.push('__RequestVerificationToken=' + encodeURIComponent(token));
+                return body.join('&');
+            }
+
+            document.querySelectorAll('.quantity-input').forEach(function (input) {
+                input.addEventListener('change', function () {
+                    var row = input.closest('tr');
+                    var id = row.getAttribute('data-id');
+                    var qty = parseInt(input.value) || 0;
+
+                    fetch('@Url.Action("UpdateQuantity","Carts")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: buildBody({ cartItemId: id, quantity: qty })
+                    })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (!data.success) {
+                            alert(data.message || 'Error updating quantity');
+                            return;
+                        }
+
+                        if (data.removed) {
+                            row.parentNode.removeChild(row);
+                            if (!document.querySelectorAll('#cart-body tr').length) {
+                                location.reload();
+                                return;
+                            }
+                        } else {
+                            row.querySelector('.item-total').textContent = 'Rs ' + parseFloat(data.newTotal).toFixed(2);
+                        }
+                        document.getElementById('subtotal').textContent = parseFloat(data.newSubtotal).toFixed(2);
+                    })
+                    .catch(function () { alert('Server error.'); });
+                });
+            });
+
+            document.querySelectorAll('.remove-btn').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    if (!confirm('Remove this item from cart?')) return;
+
+                    var row = btn.closest('tr');
+                    var id = row.getAttribute('data-id');
+
+                    fetch('@Url.Action("Remove","Carts")', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: buildBody({ id: id })
+                    })
+                    .then(function (res) { return res.json(); })
+                    .then(function (data) {
+                        if (data && data.success) {
+                            row.parentNode.removeChild(row);
+                            if (!document.querySelectorAll('#cart-body tr').length) location.reload();
+                        } else {
+                            location.reload();
+                        }
+                    })
+                    .catch(function () { alert('Error removing item.'); });
+                });
+            });
+        });
+    </script>
+}

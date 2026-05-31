@@ -1,0 +1,98 @@
+﻿﻿@model dynamic
+@{
+    ViewBag.Title = "Add Product";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="card bg-dark text-light border-secondary">
+    <div class="card-header bg-dark border-secondary">
+        <h3 class="mb-0"><i class="bi bi-plus-circle me-2"></i>Add Product</h3>
+    </div>
+    <div class="card-body">
+        @using (Html.BeginForm("Create", "Products", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="mb-3">
+                        <label class="form-label text-light">Product Name</label>
+                        <input name="Name" class="form-control bg-dark text-light border-secondary" required />
+                        <div class="form-text text-muted">Enter the product name</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-light">Description</label>
+                        <textarea name="Description" class="form-control bg-dark text-light border-secondary" rows="6" required></textarea>
+                        <div class="form-text text-muted">Provide a detailed product description</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-light">Category</label>
+                        @if (ViewBag.Categories != null)
+                        {
+                            @Html.DropDownList("CategoryId", (SelectList)ViewBag.Categories, "— Select Category —", new { @class = "form-select bg-dark text-light border-secondary", required = "required" })
+                        }
+                        else
+                        {
+                            <select class="form-select bg-dark text-light border-secondary" disabled>
+                                <option>No categories available</option>
+                            </select>
+                        }
+                        <div class="form-text text-muted">Select a category for this product</div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="mb-3">
+                        <label class="form-label text-light">Price (Rs)</label>
+                        <input name="Price" type="number" step="0.01" min="0" class="form-control bg-dark text-light border-secondary" required />
+                        <div class="form-text text-muted">Enter the product price</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-light">Stock Quantity</label>
+                        <input name="StockQuantity" type="number" min="0" class="form-control bg-dark text-light border-secondary" required />
+                        <div class="form-text text-muted">Available quantity in stock</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-light">Primary Image</label>
+                        <input name="PrimaryImage" type="file" class="form-control bg-dark text-light border-secondary" accept="image/*" required />
+                        <div class="form-text text-muted">Upload product main image</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Create Product
+                        </button>
+                        <a href="@Url.Action("Index", "Products")" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('form').submit(function () {
+                const price = $('input[name="Price"]').val();
+                const stock = $('input[name="StockQuantity"]').val();
+
+                if (price < 0) {
+                    alert('Price cannot be negative');
+                    return false;
+                }
+                if (stock < 0) {
+                    alert('Stock quantity cannot be negative');
+                    return false;
+                }
+                return true;
+            });
+        });
+    </script>
+}

@@ -1,0 +1,98 @@
+﻿﻿@model IEnumerable<EcommerceAgain.RoleRequest>
+@{
+    ViewBag.Title = "Pending Role Requests";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 py-3 border-bottom">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-person-check me-2 text-warning"></i>Pending Role Requests
+            </h4>
+            <small class="text-muted">Approve or reject manager role requests</small>
+        </div>
+        <div class="badge bg-warning bg-opacity-20 text-warning px-3 py-2">
+            <i class="bi bi-clock me-1"></i>@Model.Count() Pending
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="bi bi-check-circle display-1 text-success"></i>
+            </div>
+            <h5 class="text-dark mb-3">No Pending Requests</h5>
+            <p class="text-muted">All role requests have been processed.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-dark border-secondary">
+                            <tr>
+                                <th class="border-0 fw-semibold text-light small text-uppercase">User ID</th>
+                                <th class="border-0 fw-semibold text-light small text-uppercase">Requested Role</th>
+                                <th class="border-0 fw-semibold text-light small text-uppercase">Request Date</th>
+                                <th class="border-0 fw-semibold text-light small text-uppercase text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var req in Model)
+                            {
+                                <tr class="border-bottom">
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-dark bg-opacity-10 rounded-circle p-2 me-3">
+                                                <i class="bi bi-person text-dark"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold text-dark">@req.UserId</div>
+                                                <small class="text-muted">User ID</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="badge bg-warning bg-opacity-20 text-warning">@req.RequestedRole</span>
+                                    </td>
+                                    <td class="py-3">
+                                        <div class="text-dark">@req.RequestDate.ToLocalTime().ToString("MMM dd, yyyy")</div>
+                                        <small class="text-muted">@req.RequestDate.ToLocalTime().ToString("hh:mm tt")</small>
+                                    </td>
+                                    <td class="py-3 text-end">
+                                        <div class="d-flex justify-content-end gap-2">
+                                            @using (Html.BeginForm("Approve", "RoleApproval", FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("requestId", req.RequestId)
+                                                <button type="submit" class="btn btn-success btn-sm fw-semibold px-3">
+                                                    <i class="bi bi-check-lg me-1"></i>Approve
+                                                </button>
+                                            }
+                                            @using (Html.BeginForm("Reject", "RoleApproval", FormMethod.Post, new { @class = "d-inline" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                @Html.Hidden("requestId", req.RequestId)
+                                                <div class="input-group input-group-sm" style="width: 200px;">
+                                                    <input type="text" name="reason" placeholder="Rejection reason" class="form-control border-end-0" />
+                                                    <button type="submit" class="btn btn-danger fw-semibold">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                </div>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

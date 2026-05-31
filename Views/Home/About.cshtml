@@ -1,0 +1,109 @@
+﻿﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "About";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-lg-8 text-center">
+            <h4 class="fw-bold text-dark mb-3">
+                <i class="bi bi-info-circle me-2 text-primary"></i>About Glowberry Goods
+            </h4>
+            <p class="text-muted lead">Fresh groceries, healthy lifestyle, delivered to your doorstep!</p>
+        </div>
+    </div>
+
+    <div class="row g-5 align-items-center">
+        <!-- Content -->
+        <div class="col-lg-6">
+            <div class="pe-lg-4">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-dark mb-3">Our Story</h5>
+                        <p class="text-muted mb-4">
+                            We build secure, scalable, and beautiful e-commerce solutions for organizations of every size.
+                            Our platform is designed for real enterprises — with RBAC, auditing, and smooth checkout flows.
+                        </p>
+                        <p class="text-muted">
+                            Our features include product catalog management, role-based access, order processing,
+                            and extensible integrations with payment gateways and shipping providers.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="row g-3 text-center">
+                    <div class="col-md-4">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body py-3">
+                                <div class="text-primary fw-bold fs-3">1000+</div>
+                                <small class="text-muted">Happy Customers</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body py-3">
+                                <div class="text-primary fw-bold fs-3">500+</div>
+                                <small class="text-muted">Products</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card border-0 bg-light">
+                            <div class="card-body py-3">
+                                <div class="text-primary fw-bold fs-3">24/7</div>
+                                <small class="text-muted">Support</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Images -->
+        <div class="col-lg-6">
+            <div class="row g-3">
+                <div class="col-12">
+                    <img src="https://images.unsplash.com/photo-1495121605193-b116b5b09be0?q=80&w=1400"
+                         class="img-fluid rounded shadow"
+                         style="height: 250px; object-fit: cover; width: 100%;"
+                         alt="Our Store" />
+                </div>
+                <div class="col-6">
+                    <img src="https://images.unsplash.com/photo-1556742044-3c52d6e88c62?q=80&w=800"
+                         class="img-fluid rounded shadow"
+                         style="height: 150px; object-fit: cover; width: 100%;"
+                         alt="Quality Products" />
+                </div>
+                <div class="col-6">
+                    <img src="https://images.unsplash.com/photo-1522199755839-a2bacb67c546?q=80&w=800"
+                         class="img-fluid rounded shadow"
+                         style="height: 150px; object-fit: cover; width: 100%;"
+                         alt="Fast Delivery" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mission Section -->
+    <div class="row justify-content-center mt-5">
+        <div class="col-lg-8">
+            <div class="card border-0 bg-dark text-white shadow">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-bullseye display-4 text-success"></i>
+                    </div>
+                    <h5 class="fw-bold mb-3">Our Mission</h5>
+                    <p class="mb-4 opacity-75">
+                        To empower businesses with a reliable ecommerce platform that combines performance,
+                        security, and delightful user experience.
+                    </p>
+                    <a href="@Url.Action("Shop","Products")" class="btn btn-success btn-lg fw-semibold px-4">
+                        <i class="bi bi-cart3 me-2"></i>Start Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

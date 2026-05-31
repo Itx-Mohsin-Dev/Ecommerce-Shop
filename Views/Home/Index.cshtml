@@ -1,0 +1,300 @@
+﻿﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewBag.Title = "Home";
+}
+
+<!-- Hero Section -->
+<section class="hero-section mb-5">
+    <div class="container-fluid px-0">
+        <div id="heroCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <div class="hero-slide d-flex align-items-center" style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=1400') center/cover; min-height: 500px;">
+                        <div class="container">
+                            <div class="row justify-content-center text-center text-white">
+                                <div class="col-lg-8">
+                                    <h1 class="display-5 fw-bold mb-3">Welcome to Glowberry Goods</h1>
+                                    <p class="lead mb-4">Fresh groceries, healthy lifestyle, delivered to your doorstep!</p>
+                                    <a href="@Url.Action("Shop", "Products")" class="btn btn-dark btn-lg fw-semibold px-5 py-3">
+                                        <i class="bi bi-cart3 me-2"></i>Shop Now
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="carousel-item">
+                    <div class="hero-slide d-flex align-items-center" style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), url('https://images.unsplash.com/photo-1515169067865-5387ec356754?w=1400') center/cover; min-height: 500px;">
+                        <div class="container">
+                            <div class="row justify-content-center text-center text-white">
+                                <div class="col-lg-8">
+                                    <h1 class="display-5 fw-bold mb-3">Quality You Can Trust</h1>
+                                    <p class="lead mb-4">Premium products at unbeatable prices with fast delivery</p>
+                                    <a href="@Url.Action("Shop", "Products")" class="btn btn-success btn-lg fw-semibold px-5 py-3">
+                                        <i class="bi bi-lightning me-2"></i>Shop Featured
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="container mb-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="feature-icon bg-dark bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-truck text-dark fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-3">Fast Delivery</h5>
+                    <p class="text-muted">Quick and reliable delivery to your doorstep within 24 hours</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="feature-icon bg-dark bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-shield-check text-dark fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-3">Quality Guarantee</h5>
+                    <p class="text-muted">Fresh, high-quality products with satisfaction guarantee</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="feature-icon bg-dark bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="bi bi-headset text-dark fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold text-dark mb-3">24/7 Support</h5>
+                    <p class="text-muted">Round-the-clock customer support for all your needs</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-star me-2 text-warning"></i>Featured Products
+            </h4>
+            <p class="text-muted">Handpicked selection of our best items</p>
+        </div>
+        <a href="@Url.Action("Shop", "Products")" class="btn btn-outline-dark btn-sm fw-semibold">
+            View All <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @{
+            var db = new EcommerceAgain.EcommerceDBEntities();
+            var featuredProducts = db.Products
+                .Include("Category") // Eager load category to avoid proxy issues
+                .Take(4)
+                .ToList();
+        }
+
+        @foreach (var p in featuredProducts)
+        {
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card border-0 shadow-sm h-100 product-card-hover">
+                    @{
+                        // Fixed image handling
+                        string imagePath = "/Content/images/no-image.png";
+
+                        // Check if ProductImages collection exists and has items
+                        var productType = p.GetType();
+                        var imagesProp = productType.GetProperty("ProductImages");
+
+                        if (imagesProp != null)
+                        {
+                            var images = imagesProp.GetValue(p) as System.Collections.IEnumerable;
+                            if (images != null)
+                            {
+                                foreach (var img in images)
+                                {
+                                    var imgType = img.GetType();
+                                    var urlProp = imgType.GetProperty("ImageUrl") ?? imgType.GetProperty("Url");
+                                    if (urlProp != null)
+                                    {
+                                        var url = urlProp.GetValue(img)?.ToString();
+                                        if (!string.IsNullOrEmpty(url))
+                                        {
+                                            imagePath = url.StartsWith("~") ? Url.Content(url) : url;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Fallback to direct image properties
+                        if (imagePath == "/Content/images/no-image.png")
+                        {
+                            var imageProp = productType.GetProperty("ImageUrl")
+                                         ?? productType.GetProperty("Image")
+                                         ?? productType.GetProperty("ProductImage")
+                                         ?? productType.GetProperty("ImagePath");
+                            if (imageProp != null)
+                            {
+                                var imgValue = imageProp.GetValue(p)?.ToString();
+                                if (!string.IsNullOrEmpty(imgValue))
+                                {
+                                    imagePath = imgValue.StartsWith("~") ? Url.Content(imgValue) : imgValue;
+                                }
+                            }
+                        }
+                    }
+
+                    <div class="position-relative">
+                        <img src="@imagePath" class="card-img-top" style="height: 200px; object-fit: cover;" alt="@p.Name" onerror="this.src='/Content/images/no-image.png'">
+                        <div class="position-absolute top-0 end-0 m-2">
+                            <span class="badge bg-dark">Featured</span>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <h6 class="card-title fw-semibold text-dark mb-2">@p.Name</h6>
+
+                        <!-- Fixed category display -->
+                        @{
+                            string categoryName = "Uncategorized";
+                            var categoryProp = productType.GetProperty("Category");
+                            if (categoryProp != null)
+                            {
+                                var category = categoryProp.GetValue(p);
+                                if (category != null)
+                                {
+                                    var categoryNameProp = category.GetType().GetProperty("CategoryName") ?? category.GetType().GetProperty("Name");
+                                    if (categoryNameProp != null)
+                                    {
+                                        categoryName = categoryNameProp.GetValue(category)?.ToString() ?? "Uncategorized";
+                                    }
+                                }
+                            }
+                        }
+                        <p class="text-muted small mb-3">@categoryName</p>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-dark">Rs @p.Price.ToString("N2")</span>
+                            <a href="@Url.Action("Details", "Products", new { id = p.ProductId })" class="btn btn-dark btn-sm fw-semibold">
+                                <i class="bi bi-eye me-1"></i>View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="bg-light py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <div class="pe-lg-4">
+                    <h4 class="fw-bold text-dark mb-3">About Glowberry Goods</h4>
+                    <p class="text-muted mb-4">We're redefining grocery shopping with a focus on freshness, quality, and convenience. Our platform brings the best products directly to your doorstep.</p>
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <small class="fw-semibold text-dark">Fresh Products</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <small class="fw-semibold text-dark">Fast Delivery</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <small class="fw-semibold text-dark">Best Prices</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                <small class="fw-semibold text-dark">24/7 Support</small>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="@Url.Action("About", "Home")" class="btn btn-dark fw-semibold">
+                        <i class="bi bi-info-circle me-2"></i>Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?w=800" class="img-fluid rounded shadow" alt="About Us">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="container mb-5">
+    <div class="card border-0 shadow-sm bg-dark text-white">
+        <div class="card-body p-5 text-center">
+            <h4 class="fw-bold mb-3">Ready to Get Started?</h4>
+            <p class="mb-4 opacity-75">Join thousands of satisfied customers who trust us for their shopping needs.</p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="@Url.Action("Shop", "Products")" class="btn btn-success btn-lg fw-semibold px-4">
+                    <i class="bi bi-cart3 me-2"></i>Start Shopping
+                </a>
+                <a href="@Url.Action("Contact", "Home")" class="btn btn-outline-light btn-lg fw-semibold px-4">
+                    <i class="bi bi-chat me-2"></i>Contact Us
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .hero-slide {
+        min-height: 500px;
+        background-position: center;
+        background-size: cover;
+    }
+
+    .product-card-hover {
+        transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+
+        .product-card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+        }
+
+    .feature-icon {
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .card:hover .feature-icon {
+        transform: scale(1.1);
+    }
+
+    .carousel-control-prev,
+    .carousel-control-next {
+        width: 5%;
+    }
+</style>

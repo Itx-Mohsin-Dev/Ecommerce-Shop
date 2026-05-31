@@ -1,0 +1,373 @@
+﻿﻿@{
+    Layout = null;
+    var isAuthenticated = User?.Identity?.IsAuthenticated ?? false;
+    var userName = User?.Identity?.Name ?? "Guest";
+    var isAdmin = User.IsInRole("Admin") || User.IsInRole("Owner");
+    var isManager = User.IsInRole("Manager");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - EcommerceAgain</title>
+
+    <!-- Bootstrap & Icons -->
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="~/Content/site.css" rel="stylesheet" />
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1e1b4b 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        /* Enhanced Navbar */
+        .navbar {
+            background: rgba(15, 23, 42, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .navbar-brand {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            font-size: 1.6rem;
+            letter-spacing: 1px;
+        }
+
+        .nav-link {
+            color: var(--text-secondary) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            border-radius: 8px;
+            margin: 0 2px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+            .nav-link:hover,
+            .nav-link.active {
+                color: var(--text-primary) !important;
+                background: rgba(99, 102, 241, 0.1);
+                transform: translateY(-1px);
+            }
+
+            .nav-link::before {
+                content: '';
+                position: absolute;
+                bottom: 0;
+                left: 50%;
+                width: 0;
+                height: 2px;
+                background: var(--primary-gradient);
+                transition: all 0.3s ease;
+                transform: translateX(-50%);
+            }
+
+            .nav-link:hover::before {
+                width: 80%;
+            }
+
+        /* Dropdown Enhancement */
+        .dropdown-menu {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .dropdown-item {
+            color: var(--text-secondary);
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+
+            .dropdown-item:hover {
+                background: rgba(99, 102, 241, 0.1);
+                color: var(--text-primary);
+                transform: translateX(5px);
+            }
+
+        /* Enhanced Footer */
+        footer {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(99, 102, 241, 0.2);
+            margin-top: 4rem;
+            padding: 2.5rem 0;
+        }
+
+            footer a {
+                color: #8b5cf6;
+                text-decoration: none;
+                transition: all 0.3s ease;
+                font-weight: 500;
+            }
+
+                footer a:hover {
+                    color: var(--text-primary);
+                    text-decoration: underline;
+                    transform: translateY(-1px);
+                }
+
+        /* Button Enhancement */
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+            }
+
+        /* Container Enhancement */
+        .container {
+            max-width: 1400px;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .nav-link {
+                margin: 2px 0;
+            }
+
+            .navbar-brand {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* Text Gradient */
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+
+<body>
+    <!-- Enhanced Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="@Url.Action("Index", "Home")">
+                <i class="bi bi-shop-window me-2"></i>EcommerceAgain
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    @if (isAdmin)
+                    {
+                        <!-- Admin / Owner Links -->
+                        if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a href="@Url.Action("Dashboard", "Admin")" class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Admin" ? "active" : "")">
+                                    <i class="bi bi-speedometer2 me-1"></i>Admin Panel
+                                </a>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Products" ? "active" : "")"
+                               href="@Url.Action("Index", "Products")">
+                                <i class="bi bi-box-seam me-1"></i>Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Categories" ? "active" : "")"
+                               href="@Url.Action("Index", "Categories")">
+                                <i class="bi bi-tags me-1"></i>Categories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Orders" ? "active" : "")"
+                               href="@Url.Action("Index", "Orders")">
+                                <i class="bi bi-receipt me-1"></i>Orders
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "RoleApproval" ? "active" : "")"
+                               href="@Url.Action("Pending", "RoleApproval")">
+                                <i class="bi bi-person-check me-1"></i>Role Approval
+                            </a>
+                        </li>
+                    }
+                    else if (isManager)
+                    {
+                        <!-- Manager Links -->
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Products" ? "active" : "")"
+                               href="@Url.Action("Index", "Products")">
+                                <i class="bi bi-box-seam me-1"></i>Products
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Categories" ? "active" : "")"
+                               href="@Url.Action("Index", "Categories")">
+                                <i class="bi bi-tags me-1"></i>Categories
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Orders" ? "active" : "")"
+                               href="@Url.Action("Index", "Orders")">
+                                <i class="bi bi-receipt me-1"></i>Orders
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <!-- Customer / Guest Links -->
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Index" && ViewContext.RouteData.Values["controller"].ToString() == "Home" ? "active" : "")"
+                               href="@Url.Action("Index", "Home")">
+                                <i class="bi bi-house me-1"></i>Home
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Shop" ? "active" : "")"
+                               href="@Url.Action("Shop", "Products")">
+                                <i class="bi bi-grid me-1"></i>Shop
+                            </a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle @(ViewContext.RouteData.Values["controller"].ToString() == "Categories" ? "active" : "")"
+                               href="#" id="categoriesDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-tags me-1"></i>Categories
+                            </a>
+                            <ul class="dropdown-menu">
+                                @{
+                                    var db = new EcommerceAgain.EcommerceDBEntities();
+                                    foreach (var cat in db.Categories.ToList())
+                                    {
+                                        <li>
+                                            <a class="dropdown-item" href="@Url.Action("Shop", "Products", new { category = cat.CategoryId })">
+                                                <i class="bi bi-tag me-2"></i>@cat.CategoryName
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "About" ? "active" : "")"
+                               href="@Url.Action("About", "Home")">
+                                <i class="bi bi-info-circle me-1"></i>About
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Contact" ? "active" : "")"
+                               href="@Url.Action("Contact", "Home")">
+                                <i class="bi bi-envelope me-1"></i>Contact
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"].ToString() == "Carts" ? "active" : "")"
+                               href="@Url.Action("Index", "Carts")">
+                                <i class="bi bi-cart3 me-1"></i>Cart
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <ul class="navbar-nav">
+                    @if (isAuthenticated)
+                    {
+                        <li class="nav-item">
+                            <span class="nav-link text-warning">
+                                <i class="bi bi-person-circle me-1"></i>@userName
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            @using (Html.BeginForm("LogOff", "Account", FormMethod.Post, new { id = "logoutForm", @class = "d-inline" }))
+                            {
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-link nav-link text-danger" style="padding:0; border:none; background:none;">
+                                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                                </button>
+                            }
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Register" ? "active" : "")"
+                               href="@Url.Action("Register", "Account")">
+                                <i class="bi bi-person-plus me-1"></i>Register
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["action"].ToString() == "Login" ? "active" : "")"
+                               href="@Url.Action("Login", "Account")">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        @RenderBody()
+    </div>
+
+    <!-- Enhanced Footer -->
+    <footer>
+        <div class="container text-center">
+            <p class="mb-2">© 2025 - <strong class="text-gradient">EcommerceAgain</strong> | Premium Shopping Experience</p>
+            <p class="mb-0">
+                <a href="@Url.Action("Index", "Home")" class="me-3"><i class="bi bi-house me-1"></i>Home</a> |
+                <a href="@Url.Action("Shop", "Products")" class="mx-3"><i class="bi bi-grid me-1"></i>Shop</a> |
+                <a href="@Url.Action("Contact", "Home")" class="mx-3"><i class="bi bi-envelope me-1"></i>Contact</a> |
+                <a href="@Url.Action("Privacy", "Home")" class="ms-3"><i class="bi bi-shield-check me-1"></i>Privacy</a>
+            </p>
+        </div>
+    </footer>
+
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        // Add active state to current page
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname + window.location.search;
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

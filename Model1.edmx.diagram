@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="399264c6b3b04b83b8beb8d72d5bf301" Name="Diagram1">
+        <EntityTypeShape EntityType="EcommerceDBModel.AspNetRole" Width="1.5" PointX="0.75" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.AspNetUserClaim" Width="1.5" PointX="5.25" PointY="5.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.AspNetUserLogin" Width="1.5" PointX="5.25" PointY="8.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.AspNetUser" Width="1.5" PointX="3" PointY="7.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.CartItem" Width="1.5" PointX="7.5" PointY="10.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.Cart" Width="1.5" PointX="5.25" PointY="10.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.Category" Width="1.5" PointX="3" PointY="17.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.OrderItem" Width="1.5" PointX="10.5" PointY="13.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.Order" Width="1.5" PointX="5.25" PointY="13.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.Payment" Width="1.5" PointX="7.5" PointY="16.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.ProductImage" Width="1.5" PointX="7.5" PointY="20.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.Product" Width="1.5" PointX="5.25" PointY="17.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="EcommerceDBModel.RoleRequest" Width="1.5" PointX="8.25" PointY="6" IsExpanded="true" />
+        <AssociationConnector Association="EcommerceDBModel.FK_RoleRequests_Roles" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_AspNetUserClaims_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_AspNetUserLogins_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_Carts_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_Orders_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_RoleRequests_Users" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_CartItems_Carts" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_CartItems_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_Products_Categories" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_OrderItems_Orders" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_OrderItems_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_Payments_Orders" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.FK_ProductImages_Products" ManuallyRouted="false" />
+        <AssociationConnector Association="EcommerceDBModel.AspNetUserRoles" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="EcommerceDBModel.OrderStatusHistory" Width="1.5" PointX="7.5" PointY="23.625" />
+        <AssociationConnector Association="EcommerceDBModel.FK_OrderStatusHistory_Orders" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

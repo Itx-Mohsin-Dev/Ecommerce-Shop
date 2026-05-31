@@ -1,0 +1,43 @@
+﻿@model IEnumerable<EcommerceAgain.RoleRequest>
+
+@{
+    ViewBag.Title = "Pending Role Requests";
+}
+
+<h2>Pending Role Requests</h2>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Requested Role</th>
+            <th>Request Date</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach(var req in Model)
+    {
+        <tr>
+            <td>@req.UserId</td> <!-- You can replace with username if you join Users -->
+            <td>@req.RequestedRole</td>
+            <td>@req.RequestDate.ToLocalTime().ToString("g")</td>
+            <td>
+                @using (Html.BeginForm("Approve", "RoleApproval", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("requestId", req.RequestId)
+                    <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                }
+                @using (Html.BeginForm("Reject", "RoleApproval", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.Hidden("requestId", req.RequestId)
+                    <input type="text" name="reason" placeholder="Rejection reason" class="form-control d-inline-block w-auto" />
+                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
